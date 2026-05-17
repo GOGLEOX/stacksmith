@@ -1,0 +1,255 @@
+package com.gogleox.stacksmith.tool;
+
+import com.gogleox.stacksmith.StacksmithConfig;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.DiggerItem;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.TieredItem;
+
+import java.util.List;
+import java.util.Objects;
+
+public final class StacksmithToolRules {
+    private static final TagKey<Item> STACKABLE_TOOLS_TAG = ItemTags.create(new ResourceLocation("stacksmith", "stackable_tools"));
+    private static final TagKey<Item> BLACKLISTED_TOOLS_TAG = ItemTags.create(new ResourceLocation("stacksmith", "blacklisted_tools"));
+    private static final String TAG_DAMAGE = "Damage";
+    private static final String TAG_REPAIR_COST = "RepairCost";
+    private static final String TAG_ENCHANTMENTS = "Enchantments";
+    private static final String TAG_DISPLAY = "display";
+    private static final String TAG_NAME = "Name";
+    private static final int TAG_TYPE_COMPOUND = 10;
+    private static final int TAG_TYPE_LIST = 9;
+
+    private StacksmithToolRules() {
+    }
+
+    public static boolean isSupportedTool(final ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+
+        if (isBlacklisted(stack)) {
+            return false;
+        }
+
+        if (isWhitelisted(stack)) {
+            return true;
+        }
+
+        if (isTaggedStackable(stack)) {
+            return true;
+        }
+
+        if (!StacksmithConfig.ENABLE_MODDED_TOOLS.get()) {
+            return isVanillaSupportedTool(stack.getItem()) && isEnabledToolType(stack);
+        }
+
+        return isDetectedSupportedTool(stack);
+    }
+
+    public static boolean isEnabledToolType(final ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+
+        Item item = stack.getItem();
+
+        if (item instanceof PickaxeItem) {
+            return StacksmithConfig.ENABLE_PICKAXES.get();
+        }
+        if (item instanceof AxeItem) {
+            return StacksmithConfig.ENABLE_AXES.get();
+        }
+        if (item instanceof ShovelItem) {
+            return StacksmithConfig.ENABLE_SHOVELS.get();
+        }
+        if (item instanceof HoeItem) {
+            return StacksmithConfig.ENABLE_HOES.get();
+        }
+        if (item instanceof SwordItem) {
+            return StacksmithConfig.ENABLE_SWORDS.get();
+        }
+
+        return false;
+    }
+
+    public static boolean canStackTogether(final ItemStack a, final ItemStack b) {
+        if (!isSupportedTool(a) || !isSupportedTool(b)) {
+            return false;
+        }
+
+        if (!ItemStack.isSameItem(a, b)) {
+            return false;
+        }
+
+        if (StacksmithConfig.REQUIRE_EXACT_DAMAGE_MATCH.get() && a.getDamageValue() != b.getDamageValue()) {
+            return false;
+        }
+
+        if (StacksmithConfig.REQUIRE_EXACT_NBT_MATCH.get() && !sameRemainingNbt(a, b)) {
+            return false;
+        }
+
+        if (!sameEnchantments(a, b)) {
+            return false;
+        }
+
+        if (!sameCustomName(a, b)) {
+            return false;
+        }
+
+        return sameRepairCost(a, b);
+    }
+
+    public static int getConfiguredMaxStackSize(final ItemStack stack) {
+        return isSupportedTool(stack) ? StacksmithConfig.MAX_TOOL_STACK_SIZE.get() : stack.getMaxStackSize();
+    }
+
+    public static boolean canRefillFrom(final ItemStack brokenTool, final ItemStack replacementCandidate) {
+        return canStackTogether(brokenTool, replacementCandidate);
+    }
+
+    private static boolean isDetectedSupportedTool(final ItemStack stack) {
+        Item item = stack.getItem();
+
+        if (isVanillaSupportedTool(item)) {
+            return isEnabledToolType(stack);
+        }
+
+        if (StacksmithConfig.ALLOW_TOOL_TAGS.get() && isTaggedStackable(stack)) {
+            return true;
+        }
+
+        return StacksmithConfig.ALLOW_TOOL_CLASSES.get() && isAllowedToolClass(item);
+    }
+
+    private static boolean isVanillaSupportedTool(final Item item) {
+        return item instanceof PickaxeItem
+            || item instanceof AxeItem
+            || item instanceof ShovelItem
+            || item instanceof HoeItem
+            || item instanceof SwordItem;
+    }
+
+    private static boolean isAllowedToolClass(final Item item) {
+        return item instanceof PickaxeItem
+            || item instanceof AxeItem
+            || item instanceof ShovelItem
+            || item instanceof HoeItem
+            || item instanceof SwordItem
+            || item instanceof TieredItem
+            || item instanceof DiggerItem;
+    }
+
+    private static boolean sameEnchantments(final ItemStack a, final ItemStack b) {
+        return Objects.equals(getEnchantmentsTag(a), getEnchantmentsTag(b));
+    }
+
+    private static boolean sameRemainingNbt(final ItemStack a, final ItemStack b) {
+        return Objects.equals(normalizeTagForComparison(a), normalizeTagForComparison(b));
+    }
+
+    private static boolean sameCustomName(final ItemStack a, final ItemStack b) {
+        boolean aHasName = a.hasCustomHoverName();
+        boolean bHasName = b.hasCustomHoverName();
+
+        if (aHasName != bHasName) {
+            return false;
+        }
+
+        if (!aHasName) {
+            return true;
+        }
+
+        Component aName = a.getHoverName();
+        Component bName = b.getHoverName();
+        return Objects.equals(aName, bName);
+    }
+
+    private static boolean sameRepairCost(final ItemStack a, final ItemStack b) {
+        boolean aHasRepairCost = hasRepairCost(a);
+        boolean bHasRepairCost = hasRepairCost(b);
+
+        if (aHasRepairCost != bHasRepairCost) {
+            return false;
+        }
+
+        if (!aHasRepairCost) {
+            return true;
+        }
+
+        return a.getTag().getInt(TAG_REPAIR_COST) == b.getTag().getInt(TAG_REPAIR_COST);
+    }
+
+    private static boolean hasRepairCost(final ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag != null && tag.contains(TAG_REPAIR_COST);
+    }
+
+    private static ListTag getEnchantmentsTag(final ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        if (tag == null || !tag.contains(TAG_ENCHANTMENTS, TAG_TYPE_LIST)) {
+            return null;
+        }
+
+        return tag.getList(TAG_ENCHANTMENTS, TAG_TYPE_COMPOUND).copy();
+    }
+
+    private static CompoundTag normalizeTagForComparison(final ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        if (tag == null) {
+            return null;
+        }
+
+        CompoundTag normalized = tag.copy();
+        normalized.remove(TAG_DAMAGE);
+        normalized.remove(TAG_REPAIR_COST);
+        normalized.remove(TAG_ENCHANTMENTS);
+
+        if (normalized.contains(TAG_DISPLAY, TAG_TYPE_COMPOUND)) {
+            CompoundTag display = normalized.getCompound(TAG_DISPLAY).copy();
+            display.remove(TAG_NAME);
+
+            if (display.isEmpty()) {
+                normalized.remove(TAG_DISPLAY);
+            } else {
+                normalized.put(TAG_DISPLAY, display);
+            }
+        }
+
+        return normalized.isEmpty() ? null : normalized;
+    }
+
+    private static boolean isWhitelisted(final ItemStack stack) {
+        return containsConfiguredItemId(StacksmithConfig.MODDED_TOOL_WHITELIST.get(), stack);
+    }
+
+    private static boolean isBlacklisted(final ItemStack stack) {
+        if (containsConfiguredItemId(StacksmithConfig.MODDED_TOOL_BLACKLIST.get(), stack)) {
+            return true;
+        }
+
+        return StacksmithConfig.ALLOW_TOOL_TAGS.get() && stack.is(BLACKLISTED_TOOLS_TAG);
+    }
+
+    private static boolean isTaggedStackable(final ItemStack stack) {
+        return StacksmithConfig.ALLOW_TOOL_TAGS.get() && stack.is(STACKABLE_TOOLS_TAG);
+    }
+
+    private static boolean containsConfiguredItemId(final List<? extends String> configuredIds, final ItemStack stack) {
+        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return itemId != null && configuredIds.contains(itemId.toString());
+    }
+}

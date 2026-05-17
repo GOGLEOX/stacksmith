@@ -1,0 +1,14 @@
+.gradle/
+build/
+logs/
+run/
+run-data/
+out/
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+.idea/
+*.iml
+bin/
