@@ -3,10 +3,11 @@ package com.gogleox.stacksmith.tool;
 import com.gogleox.stacksmith.StacksmithConfig;
 import com.gogleox.stacksmith.StacksmithMod;
 import net.minecraft.core.NonNullList;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.player.PlayerDestroyItemEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -23,25 +24,42 @@ public final class StacksmithAutoRefill {
     @SubscribeEvent
     public static void onPlayerDestroyItem(final PlayerDestroyItemEvent event) {
         InteractionHand hand = event.getHand();
-        if (hand == null) {
+        if (hand == null || !(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
 
-        Player player = event.getEntity();
-        if (player.level().isClientSide() || !StacksmithConfig.ENABLE_AUTO_REFILL_ON_BREAK.get()) {
+        if (!StacksmithConfig.ENABLE_AUTO_REFILL_ON_BREAK.get()) {
             return;
         }
 
-        ItemStack brokenTool = event.getOriginal();
+        ItemStack brokenTool = event.getOriginal().copy();
         if (!StacksmithToolRules.isSupportedTool(brokenTool)) {
             return;
         }
 
-        if (!player.getItemInHand(hand).isEmpty()) {
+        // Player.attack clears the hand right after this event, which would delete a replacement placed here.
+        // Queue the refill so it runs once the attack is done.
+        int selectedSlot = player.getInventory().selected;
+        MinecraftServer server = player.server;
+        server.tell(new TickTask(server.getTickCount(), () -> refill(player, hand, selectedSlot, brokenTool)));
+    }
+
+    private static void refill(
+        final ServerPlayer player,
+        final InteractionHand hand,
+        final int selectedSlot,
+        final ItemStack brokenTool
+    ) {
+        if (player.isRemoved() || player.isDeadOrDying()) {
             return;
         }
 
         Inventory inventory = player.getInventory();
+        int targetSlot = hand == InteractionHand.MAIN_HAND ? selectedSlot : Inventory.SLOT_OFFHAND;
+        if (!inventory.getItem(targetSlot).isEmpty()) {
+            return;
+        }
+
         ItemStack replacement = extractReplacement(
             collectInventorySlots(inventory, hand),
             brokenTool,
@@ -53,12 +71,9 @@ public final class StacksmithAutoRefill {
             return;
         }
 
-        player.setItemInHand(hand, replacement);
+        inventory.setItem(targetSlot, replacement);
         inventory.setChanged();
-
-        if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.containerMenu.broadcastChanges();
-        }
+        player.containerMenu.broadcastChanges();
     }
 
     public static ItemStack extractReplacement(

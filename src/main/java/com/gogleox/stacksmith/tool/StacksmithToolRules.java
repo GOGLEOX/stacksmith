@@ -86,15 +86,24 @@ public final class StacksmithToolRules {
     }
 
     public static boolean canStackTogether(final ItemStack a, final ItemStack b) {
+        if (StacksmithConfig.REQUIRE_EXACT_DAMAGE_MATCH.get() && a.getDamageValue() != b.getDamageValue()) {
+            return false;
+        }
+
+        return sameToolIgnoringDamage(a, b);
+    }
+
+    /** Damage is ignored here: a tool that just broke is worn out, so it never matches a fresh spare. */
+    public static boolean canRefillFrom(final ItemStack brokenTool, final ItemStack replacementCandidate) {
+        return sameToolIgnoringDamage(brokenTool, replacementCandidate);
+    }
+
+    private static boolean sameToolIgnoringDamage(final ItemStack a, final ItemStack b) {
         if (!isSupportedTool(a) || !isSupportedTool(b)) {
             return false;
         }
 
         if (!ItemStack.isSameItem(a, b)) {
-            return false;
-        }
-
-        if (StacksmithConfig.REQUIRE_EXACT_DAMAGE_MATCH.get() && a.getDamageValue() != b.getDamageValue()) {
             return false;
         }
 
@@ -115,10 +124,6 @@ public final class StacksmithToolRules {
 
     public static int getConfiguredMaxStackSize(final ItemStack stack) {
         return isSupportedTool(stack) ? StacksmithConfig.MAX_TOOL_STACK_SIZE.get() : stack.getMaxStackSize();
-    }
-
-    public static boolean canRefillFrom(final ItemStack brokenTool, final ItemStack replacementCandidate) {
-        return canStackTogether(brokenTool, replacementCandidate);
     }
 
     private static boolean isDetectedSupportedTool(final ItemStack stack) {

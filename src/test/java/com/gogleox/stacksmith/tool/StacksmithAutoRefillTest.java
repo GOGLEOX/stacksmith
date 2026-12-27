@@ -65,6 +65,41 @@ final class StacksmithAutoRefillTest {
     }
 
     @Test
+    void wornOutToolRefillsFromFreshStack() {
+        ItemStack broken = worn(new ItemStack(Items.IRON_PICKAXE));
+        NonNullList<ItemStack> inventory = listWith(new ItemStack(Items.IRON_PICKAXE, 5));
+
+        ItemStack replacement = StacksmithAutoRefill.extractReplacement(slots(inventory), broken, true, true);
+
+        assertSame(Items.IRON_PICKAXE, replacement.getItem());
+        assertEquals(1, replacement.getCount());
+        assertEquals(0, replacement.getDamageValue());
+        assertEquals(4, inventory.get(0).getCount());
+    }
+
+    @Test
+    void wornOutToolRefillsFromFreshSingleTool() {
+        ItemStack broken = worn(new ItemStack(Items.IRON_PICKAXE));
+        NonNullList<ItemStack> inventory = listWith(new ItemStack(Items.IRON_PICKAXE));
+
+        ItemStack replacement = StacksmithAutoRefill.extractReplacement(slots(inventory), broken, true, true);
+
+        assertEquals(1, replacement.getCount());
+        assertTrue(inventory.get(0).isEmpty());
+    }
+
+    @Test
+    void wornOutToolStillNeedsMatchingEnchantments() {
+        ItemStack broken = worn(enchanted(new ItemStack(Items.IRON_PICKAXE), 3));
+        NonNullList<ItemStack> inventory = listWith(new ItemStack(Items.IRON_PICKAXE, 5));
+
+        ItemStack replacement = StacksmithAutoRefill.extractReplacement(slots(inventory), broken, true, true);
+
+        assertTrue(replacement.isEmpty());
+        assertEquals(5, inventory.get(0).getCount());
+    }
+
+    @Test
     void axeBreaksReplacementPullsFromSameToolStack() {
         ItemStack broken = new ItemStack(Items.IRON_AXE);
         ItemStack source = new ItemStack(Items.IRON_AXE, 3);
@@ -134,15 +169,15 @@ final class StacksmithAutoRefillTest {
         broken.setDamageValue(4);
         broken.addTagElement("ForgeCaps", capabilityPayload(1000, "water", "blink", "mining"));
 
-        ItemStack wrongDamage = named(new ItemStack(Items.DIAMOND_PICKAXE, 2), "Proto");
-        wrongDamage.setDamageValue(2);
-        wrongDamage.addTagElement("ForgeCaps", capabilityPayload(1000, "water", "blink", "mining"));
+        ItemStack wrongPayload = named(new ItemStack(Items.DIAMOND_PICKAXE, 2), "Proto");
+        wrongPayload.setDamageValue(4);
+        wrongPayload.addTagElement("ForgeCaps", capabilityPayload(250, "lava", "blink", "combat"));
 
         ItemStack right = named(new ItemStack(Items.DIAMOND_PICKAXE, 2), "Proto");
         right.setDamageValue(4);
         right.addTagElement("ForgeCaps", capabilityPayload(1000, "water", "blink", "mining"));
 
-        NonNullList<ItemStack> inventory = listWith(wrongDamage, right);
+        NonNullList<ItemStack> inventory = listWith(wrongPayload, right);
         ItemStack replacement = StacksmithAutoRefill.extractReplacement(slots(inventory), broken, true, true);
 
         assertFalse(replacement.isEmpty());
@@ -168,6 +203,11 @@ final class StacksmithAutoRefillTest {
 
     private static ItemStack named(final ItemStack stack, final String name) {
         stack.setHoverName(net.minecraft.network.chat.Component.literal(name));
+        return stack;
+    }
+
+    private static ItemStack worn(final ItemStack stack) {
+        stack.setDamageValue(stack.getMaxDamage() - 1);
         return stack;
     }
 
