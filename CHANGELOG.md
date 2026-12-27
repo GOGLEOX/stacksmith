@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1-alpha
 
 - Fixed auto-refill so a worn-out tool is replaced by a fresh matching one. Before, the spare had to have the same damage as the tool that broke.
 - Auto-refill now runs just after the break is handled, so a replacement is not lost when a weapon breaks in combat.

@@ -45,4 +45,4 @@ The common config includes controls for:
 
 ## Development Status
 
-Version `0.1.0-alpha` is intended as an early release for validation, compatibility testing, and feedback. Expect iteration as edge cases are verified in real modded environments.
+Version `0.1.1-alpha` is intended as an early release for validation, compatibility testing, and feedback. Expect iteration as edge cases are verified in real modded environments.

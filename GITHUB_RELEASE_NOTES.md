@@ -1,20 +1,17 @@
-# Stacksmith 0.1.0-alpha
+# Stacksmith 0.1.1-alpha
 
-Stacksmith reduces inventory clutter by letting identical tools stack while preserving vanilla durability behavior by splitting one tool out before use.
+This update fixes auto-refill. In 0.1.0-alpha it didn't work with default settings.
 
-## Highlights
+## Fixes
 
-- Core stacking support for compatible tools
-- Split-before-use safety handling for vanilla behavior
-- Configurable matching rules for damage, NBT, and supported tool types
-- Modded tool support through class checks, tags, and config lists
-- Auto-refill when a compatible supported tool breaks
+- When a tool breaks, a matching spare from your inventory now takes its place. Before, the spare had to have the same damage as the tool that broke, so a fresh one never counted.
+- A replacement is no longer lost when a weapon breaks in combat.
 
-## Notes
+Refill still only uses matching tools. A spare with different enchantments or a different name stays where it is. Stacking works the same as before, and your config carries over.
 
-- Targets Minecraft `1.20.1` on Forge `47.x`
-- Requires Java `17`
-- Licensed under the MIT License
-- Created by GOGLEOX Foundry
+## Updating
 
-This is an alpha release intended for early testing and feedback. Compatibility claims are limited to Forge 1.20.1 unless further versions are tested directly.
+- Replace the old jar with the new one. On a server, the fix runs on the server side, but use the same version on clients too.
+- Requires Minecraft `1.20.1`, Forge `47.2.0` or newer `47.x`, and Java `17`.
+
+This is still an alpha. If something breaks, please open an issue.
