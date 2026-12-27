@@ -52,6 +52,11 @@ public final class StacksmithToolRules {
             return true;
         }
 
+        // Things like throwing knives already stack on their own and are used up one at a time.
+        if (stack.getItem().getMaxStackSize(stack) > 1) {
+            return false;
+        }
+
         if (!StacksmithConfig.ENABLE_MODDED_TOOLS.get()) {
             return isVanillaSupportedTool(stack.getItem()) && isEnabledToolType(stack);
         }
@@ -98,12 +103,22 @@ public final class StacksmithToolRules {
         return sameToolIgnoringDamage(brokenTool, replacementCandidate);
     }
 
+    /** Exact comparison that no config option can loosen. */
+    public static boolean isIdentical(final ItemStack a, final ItemStack b) {
+        return ItemStack.isSameItem(a, b) && Objects.equals(a.getTag(), b.getTag()) && a.areCapsCompatible(b);
+    }
+
     private static boolean sameToolIgnoringDamage(final ItemStack a, final ItemStack b) {
         if (!isSupportedTool(a) || !isSupportedTool(b)) {
             return false;
         }
 
         if (!ItemStack.isSameItem(a, b)) {
+            return false;
+        }
+
+        // Mods can keep energy, upgrades or stored items outside the normal item data.
+        if (!a.areCapsCompatible(b)) {
             return false;
         }
 

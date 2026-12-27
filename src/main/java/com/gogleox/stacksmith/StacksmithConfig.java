@@ -31,8 +31,7 @@ public final class StacksmithConfig {
         builder.comment(
             "Stacksmith configuration.",
             "Stacksmith allows identical durability tools to be stored in stacks when they are compatible.",
-            "Before any vanilla use, attack, mining, or durability behavior occurs, stacked tools must be split back",
-            "into single items because Minecraft normally treats durability-bearing tools as non-stackable."
+            "When a tool is about to lose durability, it is split off the stack and the rest goes back to the inventory."
         );
 
         builder.push("general");
@@ -82,14 +81,16 @@ public final class StacksmithConfig {
         REQUIRE_EXACT_NBT_MATCH = builder
             .comment(
                 "Requires tools to have identical NBT before they can be considered stack-compatible.",
-                "This applies to inventory merging, stacked storage, and compatible replacement checks."
+                "This applies to inventory merging, stacked storage, and compatible replacement checks.",
+                "When disabled, merged tools lose their own data and take that of the stack they join."
             )
             .define("requireExactNbtMatch", true);
 
         REQUIRE_EXACT_DAMAGE_MATCH = builder
             .comment(
                 "Requires tools to have identical damage values before they can be considered stack-compatible.",
-                "This prevents tools with different durability states from merging unless disabled."
+                "This prevents tools with different durability states from merging unless disabled.",
+                "When disabled, merged tools all take the damage of the stack they join."
             )
             .define("requireExactDamageMatch", true);
 
