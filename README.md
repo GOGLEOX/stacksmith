@@ -13,24 +13,23 @@ Stacksmith is licensed under the MIT License and is created by GOGLEOX Foundry.
 ## What Stacksmith Does
 
 - Lets compatible tools store as stacks instead of taking one slot each.
-- Splits a single tool out before vanilla block use, mining, combat, or durability logic runs.
+- Splits one tool off when it is about to lose durability, and puts the rest back in your inventory. If there is no room, they drop at your feet.
+- Refills your hand with a matching spare when a tool breaks.
 - Keeps unsupported items on normal vanilla behavior.
 - Supports configurable tool categories and matching rules.
 
-## Alpha Scope
+## Good to Know
 
-This is an alpha release focused on the core storage and safety model:
-
-- common config generation
-- supported vanilla and modded tool detection
-- compatibility-based stacking rules
-- split-before-use safety hooks
-- auto-refill when a supported tool breaks
-- tooltip polish for stacked supported tools
+- Tools stack only when they are identical: same damage, enchantments, name and repair cost.
+- Anvils and Mending work on single tools. Split one off the stack first. Renaming a whole stack in an anvil works.
+- A stack used by a machine stays together and shares the wear, so it lasts as long as its tools would one by one.
+- `requireExactDamageMatch` and `requireExactNbtMatch` are on for a reason. With them off, merged tools take on the damage or data of the stack they join.
 
 ## Compatibility Notes
 
-Stacksmith is currently prepared and tested for Forge `1.20.1` only. No claims are made for other Minecraft versions, loaders, or modpacks until they are tested directly.
+Stacksmith is made for Forge `1.20.1` only. Install it on both the server and the clients.
+
+Checked together with Create, Applied Energistics 2, Mekanism, Sophisticated Backpacks and Storage, Iron Chests, Functional Storage and Farmer's Delight. Other mods should work, but have not been tested one by one. If a modded tool misbehaves in a stack, add it to `moddedToolBlacklist` and open an issue.
 
 ## Configuration Highlights
 
@@ -42,7 +41,3 @@ The common config includes controls for:
 - modded tool whitelist and blacklist entries
 - tag-based and class-based modded tool support
 - auto-refill behavior after tool break
-
-## Development Status
-
-Version `0.1.1-alpha` is intended as an early release for validation, compatibility testing, and feedback. Expect iteration as edge cases are verified in real modded environments.
