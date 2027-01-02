@@ -1,27 +1,9 @@
-# Stacksmith 1.0.0
+# Stacksmith 1.1.0
 
-The first full release. Identical tools stack, one splits off when you use it, and a spare takes over when it breaks. This version closes the gaps where a stack could be lost or repaired for free.
+- Players now use the server's stack size and tool rules while they are on it, without copying the config. Their own settings come back when they leave. Both sides need this version for that. 1.0.0 can still connect and works as before.
+- `enableModdedTools` and `allowToolClasses` now really turn off modded tools. Before, modded pickaxes, axes, shovels, hoes and swords kept stacking. If you have either one off, those tools stop stacking after this update. Stacks you already have are kept.
+- The blacklist accepts `othermod:*` to block every tool from one mod.
+- The log warns about items in the whitelist or blacklist that don't exist, so typos are easy to spot.
+- `enableDebugLogging` now writes splits and refills to the log. It did nothing before.
+- Reworded the config file. Your settings are kept.
 
-## Changes
-
-- A stack stays together until a tool actually loses durability. Opening a chest or right-clicking a block no longer splits it, and neither does creative mode.
-- With a full inventory, the leftover tools drop at your feet with a message and stay on the ground longer than usual.
-- Modded items that already stack on their own are left alone, and tools with extra mod data only stack when that data matches.
-
-## Fixes
-
-- Anvils no longer use up or repair a whole stack for the price of one tool. Split one off to repair or enchant it. Renaming a whole stack still works.
-- Mending no longer repairs a whole stack at once. It works on single tools.
-- Machines, such as Create's deployer, no longer turn a worn stack into fresh tools. A stack in a machine shares the wear evenly.
-- Slots show the right damage when exact damage matching is turned off.
-
-## Also new if you are coming from 0.1.0-alpha
-
-- Auto-refill works with default settings. When a tool breaks, a matching spare takes its place, even if the spare has a different damage value.
-
-## Updating
-
-- Replace the old jar with the new one, on the server and on the clients. Existing stacks and your config carry over.
-- Requires Minecraft `1.20.1`, Forge `47.2.0` or newer `47.x`, and Java `17`.
-
-If something breaks, please open an issue.

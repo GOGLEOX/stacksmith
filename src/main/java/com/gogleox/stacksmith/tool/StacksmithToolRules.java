@@ -1,6 +1,7 @@
 package com.gogleox.stacksmith.tool;
 
 import com.gogleox.stacksmith.StacksmithConfig;
+import com.gogleox.stacksmith.network.ServerSettings;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
@@ -69,26 +70,26 @@ public final class StacksmithToolRules {
         Item item = stack.getItem();
 
         if (item instanceof PickaxeItem) {
-            return StacksmithConfig.ENABLE_PICKAXES.get();
+            return ServerSettings.get(StacksmithConfig.ENABLE_PICKAXES);
         }
         if (item instanceof AxeItem) {
-            return StacksmithConfig.ENABLE_AXES.get();
+            return ServerSettings.get(StacksmithConfig.ENABLE_AXES);
         }
         if (item instanceof ShovelItem) {
-            return StacksmithConfig.ENABLE_SHOVELS.get();
+            return ServerSettings.get(StacksmithConfig.ENABLE_SHOVELS);
         }
         if (item instanceof HoeItem) {
-            return StacksmithConfig.ENABLE_HOES.get();
+            return ServerSettings.get(StacksmithConfig.ENABLE_HOES);
         }
         if (item instanceof SwordItem) {
-            return StacksmithConfig.ENABLE_SWORDS.get();
+            return ServerSettings.get(StacksmithConfig.ENABLE_SWORDS);
         }
 
         return false;
     }
 
     public static boolean canStackTogether(final ItemStack a, final ItemStack b) {
-        if (StacksmithConfig.REQUIRE_EXACT_DAMAGE_MATCH.get() && a.getDamageValue() != b.getDamageValue()) {
+        if (ServerSettings.get(StacksmithConfig.REQUIRE_EXACT_DAMAGE_MATCH) && a.getDamageValue() != b.getDamageValue()) {
             return false;
         }
 
@@ -119,7 +120,7 @@ public final class StacksmithToolRules {
             return false;
         }
 
-        if (StacksmithConfig.REQUIRE_EXACT_NBT_MATCH.get() && !sameRemainingNbt(a, b)) {
+        if (ServerSettings.get(StacksmithConfig.REQUIRE_EXACT_NBT_MATCH) && !sameRemainingNbt(a, b)) {
             return false;
         }
 
@@ -135,12 +136,12 @@ public final class StacksmithToolRules {
     }
 
     public static int getConfiguredMaxStackSize(final ItemStack stack) {
-        return isSupportedTool(stack) ? StacksmithConfig.MAX_TOOL_STACK_SIZE.get() : stack.getMaxStackSize();
+        return isSupportedTool(stack) ? ServerSettings.get(StacksmithConfig.MAX_TOOL_STACK_SIZE) : stack.getMaxStackSize();
     }
 
     static boolean isDetectedTool(final ItemStack stack, final boolean vanilla) {
         // Modded pickaxes, swords and so on extend the vanilla classes, so the class alone can't tell them apart.
-        if (!vanilla && !(StacksmithConfig.ENABLE_MODDED_TOOLS.get() && StacksmithConfig.ALLOW_TOOL_CLASSES.get())) {
+        if (!vanilla && !(ServerSettings.get(StacksmithConfig.ENABLE_MODDED_TOOLS) && ServerSettings.get(StacksmithConfig.ALLOW_TOOL_CLASSES))) {
             return false;
         }
 
@@ -239,20 +240,20 @@ public final class StacksmithToolRules {
     }
 
     private static boolean isWhitelisted(final ItemStack stack) {
-        return containsConfiguredItemId(StacksmithConfig.MODDED_TOOL_WHITELIST.get(), stack);
+        return containsConfiguredItemId(ServerSettings.get(StacksmithConfig.MODDED_TOOL_WHITELIST), stack);
     }
 
     private static boolean isBlacklisted(final ItemStack stack) {
-        List<? extends String> blacklist = StacksmithConfig.MODDED_TOOL_BLACKLIST.get();
+        List<? extends String> blacklist = ServerSettings.get(StacksmithConfig.MODDED_TOOL_BLACKLIST);
         if (containsConfiguredItemId(blacklist, stack) || containsWholeMod(blacklist, stack)) {
             return true;
         }
 
-        return StacksmithConfig.ALLOW_TOOL_TAGS.get() && stack.is(BLACKLISTED_TOOLS_TAG);
+        return ServerSettings.get(StacksmithConfig.ALLOW_TOOL_TAGS) && stack.is(BLACKLISTED_TOOLS_TAG);
     }
 
     private static boolean isTaggedStackable(final ItemStack stack) {
-        return StacksmithConfig.ALLOW_TOOL_TAGS.get() && stack.is(STACKABLE_TOOLS_TAG);
+        return ServerSettings.get(StacksmithConfig.ALLOW_TOOL_TAGS) && stack.is(STACKABLE_TOOLS_TAG);
     }
 
     private static boolean containsConfiguredItemId(final List<? extends String> configuredIds, final ItemStack stack) {

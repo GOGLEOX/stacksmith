@@ -30,7 +30,7 @@ public final class StacksmithConfig {
 
         builder.comment(
             "Stacksmith settings. The defaults suit most players and modpacks.",
-            "Use the same file on the server and on every client, and restart after editing it."
+            "On a server, the server's settings count for everyone who joins. Restart after editing this file."
         );
 
         builder.push("general");

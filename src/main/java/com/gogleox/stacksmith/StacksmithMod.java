@@ -1,5 +1,6 @@
 package com.gogleox.stacksmith;
 
+import com.gogleox.stacksmith.network.StacksmithNetwork;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -10,6 +11,7 @@ import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
 
 import java.util.List;
@@ -22,6 +24,8 @@ public final class StacksmithMod {
     public StacksmithMod() {
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, StacksmithConfig.SPEC);
         MinecraftForge.EVENT_BUS.register(this);
+        FMLJavaModLoadingContext.get().getModEventBus().addListener(StacksmithNetwork::onConfigReloaded);
+        StacksmithNetwork.register();
     }
 
     /** Only writes when enableDebugLogging is on. */

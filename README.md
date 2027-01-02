@@ -27,7 +27,7 @@ Stacksmith is licensed under the MIT License and is created by GOGLEOX Foundry.
 
 ## Compatibility Notes
 
-Stacksmith is made for Forge `1.20.1` only. Install it on both the server and the clients.
+Stacksmith is made for Forge `1.20.1` only. Install it on both the server and the clients. Players use the server's stacking rules while they are on it.
 
 Checked together with Create, Applied Energistics 2, Mekanism, Sophisticated Backpacks and Storage, Iron Chests, Functional Storage and Farmer's Delight. Other mods should work, but have not been tested one by one. If a modded tool misbehaves in a stack, add it to `moddedToolBlacklist` (or `othermod:*` for the whole mod) and open an issue.
 
