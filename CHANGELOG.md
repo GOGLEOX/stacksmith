@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- `enableModdedTools` and `allowToolClasses` now really turn off modded tools. Before, modded pickaxes, axes, shovels, hoes and swords kept stacking. If you have either one off, those tools stop stacking after this update. Stacks you already have are kept.
+- The blacklist accepts `othermod:*` to block every tool from one mod.
+- The log warns about items in the whitelist or blacklist that don't exist, so typos are easy to spot.
+- `enableDebugLogging` now writes splits and refills to the log. It did nothing before.
+- Reworded the config file. Your settings are kept.
+
 ## 1.0.0
 
 First full release.

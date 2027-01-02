@@ -68,9 +68,11 @@ public final class StacksmithAutoRefill {
         );
 
         if (replacement.isEmpty()) {
+            StacksmithMod.debug("{} broke, no matching spare found", brokenTool.getItem());
             return;
         }
 
+        StacksmithMod.debug("{} broke, refilled from the inventory", brokenTool.getItem());
         inventory.setItem(targetSlot, replacement);
         inventory.setChanged();
         player.containerMenu.broadcastChanges();

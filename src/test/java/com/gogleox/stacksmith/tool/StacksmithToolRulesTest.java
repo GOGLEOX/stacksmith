@@ -192,4 +192,28 @@ final class StacksmithToolRulesTest {
         tag.putString("Mode", mode);
         return tag;
     }
+
+    @Test
+    void moddedToolsFollowTheirOwnSwitches() {
+        ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
+        assertTrue(StacksmithToolRules.isDetectedTool(pickaxe, false));
+
+        StacksmithConfig.ENABLE_MODDED_TOOLS.set(false);
+        assertFalse(StacksmithToolRules.isDetectedTool(pickaxe, false));
+        assertTrue(StacksmithToolRules.isDetectedTool(pickaxe, true));
+
+        StacksmithConfig.ENABLE_MODDED_TOOLS.set(true);
+        StacksmithConfig.ALLOW_TOOL_CLASSES.set(false);
+        assertFalse(StacksmithToolRules.isDetectedTool(pickaxe, false));
+        assertTrue(StacksmithToolRules.isDetectedTool(pickaxe, true));
+    }
+
+    @Test
+    void blacklistCanCoverAWholeMod() {
+        StacksmithConfig.MODDED_TOOL_BLACKLIST.set(List.of("othermod:*"));
+        assertTrue(StacksmithToolRules.isSupportedTool(new ItemStack(Items.IRON_PICKAXE)));
+
+        StacksmithConfig.MODDED_TOOL_BLACKLIST.set(List.of("minecraft:*"));
+        assertFalse(StacksmithToolRules.isSupportedTool(new ItemStack(Items.IRON_PICKAXE)));
+    }
 }

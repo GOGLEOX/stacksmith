@@ -57,11 +57,8 @@ public final class StacksmithToolRules {
             return false;
         }
 
-        if (!StacksmithConfig.ENABLE_MODDED_TOOLS.get()) {
-            return isVanillaSupportedTool(stack.getItem()) && isEnabledToolType(stack);
-        }
-
-        return isDetectedSupportedTool(stack);
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return isDetectedTool(stack, ResourceLocation.DEFAULT_NAMESPACE.equals(id.getNamespace()));
     }
 
     public static boolean isEnabledToolType(final ItemStack stack) {
@@ -141,36 +138,25 @@ public final class StacksmithToolRules {
         return isSupportedTool(stack) ? StacksmithConfig.MAX_TOOL_STACK_SIZE.get() : stack.getMaxStackSize();
     }
 
-    private static boolean isDetectedSupportedTool(final ItemStack stack) {
-        Item item = stack.getItem();
+    static boolean isDetectedTool(final ItemStack stack, final boolean vanilla) {
+        // Modded pickaxes, swords and so on extend the vanilla classes, so the class alone can't tell them apart.
+        if (!vanilla && !(StacksmithConfig.ENABLE_MODDED_TOOLS.get() && StacksmithConfig.ALLOW_TOOL_CLASSES.get())) {
+            return false;
+        }
 
-        if (isVanillaSupportedTool(item)) {
+        if (isKnownToolType(stack.getItem())) {
             return isEnabledToolType(stack);
         }
 
-        if (StacksmithConfig.ALLOW_TOOL_TAGS.get() && isTaggedStackable(stack)) {
-            return true;
-        }
-
-        return StacksmithConfig.ALLOW_TOOL_CLASSES.get() && isAllowedToolClass(item);
+        return !vanilla && (stack.getItem() instanceof TieredItem || stack.getItem() instanceof DiggerItem);
     }
 
-    private static boolean isVanillaSupportedTool(final Item item) {
+    private static boolean isKnownToolType(final Item item) {
         return item instanceof PickaxeItem
             || item instanceof AxeItem
             || item instanceof ShovelItem
             || item instanceof HoeItem
             || item instanceof SwordItem;
-    }
-
-    private static boolean isAllowedToolClass(final Item item) {
-        return item instanceof PickaxeItem
-            || item instanceof AxeItem
-            || item instanceof ShovelItem
-            || item instanceof HoeItem
-            || item instanceof SwordItem
-            || item instanceof TieredItem
-            || item instanceof DiggerItem;
     }
 
     private static boolean sameEnchantments(final ItemStack a, final ItemStack b) {
@@ -257,7 +243,8 @@ public final class StacksmithToolRules {
     }
 
     private static boolean isBlacklisted(final ItemStack stack) {
-        if (containsConfiguredItemId(StacksmithConfig.MODDED_TOOL_BLACKLIST.get(), stack)) {
+        List<? extends String> blacklist = StacksmithConfig.MODDED_TOOL_BLACKLIST.get();
+        if (containsConfiguredItemId(blacklist, stack) || containsWholeMod(blacklist, stack)) {
             return true;
         }
 
@@ -271,5 +258,10 @@ public final class StacksmithToolRules {
     private static boolean containsConfiguredItemId(final List<? extends String> configuredIds, final ItemStack stack) {
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
         return itemId != null && configuredIds.contains(itemId.toString());
+    }
+
+    private static boolean containsWholeMod(final List<? extends String> configuredIds, final ItemStack stack) {
+        return !configuredIds.isEmpty()
+            && configuredIds.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace() + ":*");
     }
 }

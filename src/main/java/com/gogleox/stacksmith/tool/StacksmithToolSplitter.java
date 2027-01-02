@@ -1,5 +1,6 @@
 package com.gogleox.stacksmith.tool;
 
+import com.gogleox.stacksmith.StacksmithMod;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -34,6 +35,7 @@ public final class StacksmithToolSplitter {
         }
 
         ItemStack rest = stack.split(stack.getCount() - 1);
+        StacksmithMod.debug("Split one {} off a stack, {} put away", stack.getItem(), rest.getCount());
         Inventory inventory = player.getInventory();
         mergeIntoExistingStacks(inventory, stack, rest);
         fillEmptySlots(inventory, rest);

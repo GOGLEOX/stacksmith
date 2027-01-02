@@ -29,89 +29,79 @@ public final class StacksmithConfig {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
         builder.comment(
-            "Stacksmith configuration.",
-            "Stacksmith allows identical durability tools to be stored in stacks when they are compatible.",
-            "When a tool is about to lose durability, it is split off the stack and the rest goes back to the inventory."
+            "Stacksmith settings. The defaults suit most players and modpacks.",
+            "Use the same file on the server and on every client, and restart after editing it."
         );
 
         builder.push("general");
 
         ENABLE_PICKAXES = builder
             .comment(
-                "Enables Stacksmith support for pickaxes.",
-                "When enabled, stacked pickaxes are split into single items before vanilla use or durability handling."
+                "Let pickaxes stack. Covers modded pickaxes too."
             )
             .define("enablePickaxes", true);
 
         ENABLE_AXES = builder
             .comment(
-                "Enables Stacksmith support for axes.",
-                "When enabled, stacked axes are split into single items before vanilla use or durability handling."
+                "Let axes stack. Covers modded axes too."
             )
             .define("enableAxes", true);
 
         ENABLE_SHOVELS = builder
             .comment(
-                "Enables Stacksmith support for shovels.",
-                "When enabled, stacked shovels are split into single items before vanilla use or durability handling."
+                "Let shovels stack. Covers modded shovels too."
             )
             .define("enableShovels", true);
 
         ENABLE_HOES = builder
             .comment(
-                "Enables Stacksmith support for hoes.",
-                "When enabled, stacked hoes are split into single items before vanilla use or durability handling."
+                "Let hoes stack. Covers modded hoes too."
             )
             .define("enableHoes", true);
 
         ENABLE_SWORDS = builder
             .comment(
-                "Enables Stacksmith support for swords.",
-                "When enabled, stacked swords are split into single items before vanilla use or durability handling."
+                "Let swords stack. Covers modded swords too."
             )
             .define("enableSwords", true);
 
         MAX_TOOL_STACK_SIZE = builder
             .comment(
-                "Maximum reserved stack size for supported tools.",
-                "Even with larger stored stacks, tools must still be split into single items before vanilla interaction."
+                "How many identical tools fit in one slot."
             )
             .defineInRange("maxToolStackSize", 16, 2, 64);
 
         REQUIRE_EXACT_NBT_MATCH = builder
             .comment(
-                "Requires tools to have identical NBT before they can be considered stack-compatible.",
-                "This applies to inventory merging, stacked storage, and compatible replacement checks.",
-                "When disabled, merged tools lose their own data and take that of the stack they join."
+                "Only stack tools whose extra data (such as upgrades) is the same. Keep this on.",
+                "When off, tools that join a stack lose their own data and take that of the stack."
             )
             .define("requireExactNbtMatch", true);
 
         REQUIRE_EXACT_DAMAGE_MATCH = builder
             .comment(
-                "Requires tools to have identical damage values before they can be considered stack-compatible.",
-                "This prevents tools with different durability states from merging unless disabled.",
-                "When disabled, merged tools all take the damage of the stack they join."
+                "Only stack tools with the same wear. Keep this on.",
+                "When off, tools that join a stack take the wear of that stack, so they can be repaired or worn down for free."
             )
             .define("requireExactDamageMatch", true);
 
         ENABLE_DEBUG_LOGGING = builder
             .comment(
-                "Enables additional Stacksmith debug logging for stacking, split-before-use, and refill behavior.",
-                "Disabled by default to keep logs clean."
+                "Write every stack split and refill to the log. Useful for bug reports."
             )
             .define("enableDebugLogging", false);
 
         ENABLE_MODDED_TOOLS = builder
             .comment(
-                "Enables Stacksmith support for modded tool items detected through class and tag rules.",
-                "Unsupported items remain vanilla when this is disabled."
+                "Let tools from other mods stack.",
+                "When off, only vanilla tools stack, plus anything on the whitelist or in the stacksmith:stackable_tools tag."
             )
             .define("enableModdedTools", true);
 
         MODDED_TOOL_WHITELIST = builder
             .comment(
-                "Explicit item IDs that Stacksmith should treat as stackable-tool candidates.",
-                "Example: minecraft:diamond_pickaxe"
+                "Items that should always stack, even if Stacksmith doesn't see them as tools.",
+                "Example: [\"othermod:custom_hammer\"]"
             )
             .defineListAllowEmpty(
                 List.of("moddedToolWhitelist"),
@@ -121,47 +111,44 @@ public final class StacksmithConfig {
 
         MODDED_TOOL_BLACKLIST = builder
             .comment(
-                "Explicit item IDs that Stacksmith should never treat as stackable-tool candidates.",
-                "Example: othermod:custom_hammer"
+                "Items that should never stack. This wins over every other setting.",
+                "Use othermod:* to block everything from one mod.",
+                "Example: [\"othermod:custom_hammer\", \"anothermod:*\"]"
             )
             .defineListAllowEmpty(
                 List.of("moddedToolBlacklist"),
                 List.of(),
-                StacksmithConfig::isItemId
+                StacksmithConfig::isItemIdOrWholeMod
             );
 
         ALLOW_TOOL_CLASSES = builder
             .comment(
-                "Allows modded-tool detection through known tool item classes such as TieredItem and DiggerItem.",
-                "Blacklist entries still override class-based matches."
+                "Detect tools from other mods automatically.",
+                "When off, they only stack if they are on the whitelist or in the stacksmith:stackable_tools tag."
             )
             .define("allowToolClasses", true);
 
         ALLOW_TOOL_TAGS = builder
             .comment(
-                "Allows modded-tool detection through Stacksmith item tags.",
-                "The stacksmith:stackable_tools tag allows support and stacksmith:blacklisted_tools blocks support."
+                "Use the item tags stacksmith:stackable_tools and stacksmith:blacklisted_tools, which data packs can fill."
             )
             .define("allowToolTags", true);
 
         ENABLE_AUTO_REFILL_ON_BREAK = builder
             .comment(
-                "Automatically refills an empty hand slot after a supported tool breaks.",
-                "Refills are server-side only and only use tools that match the broken tool's compatibility profile."
+                "When a tool breaks, put a matching spare from your inventory in your hand."
             )
             .define("enableAutoRefillOnBreak", true);
 
         REFILL_FROM_STACKS_FIRST = builder
             .comment(
-                "Prefer extracting one tool from a compatible Stacksmith stack before using matching single tools.",
-                "This helps preserve stacked storage when multiple compatible replacements exist."
+                "Take the spare from a stack first. When off, single tools are used first."
             )
             .define("refillFromStacksFirst", true);
 
         REFILL_SINGLE_TOOLS_IF_NO_STACK = builder
             .comment(
-                "Allows refilling from a matching single tool when no compatible Stacksmith stack is available.",
-                "Disabled means only matching stacks may auto-refill broken tools."
+                "Also use single tools as spares. When off, only stacks are used."
             )
             .define("refillSingleToolsIfNoStack", true);
 
@@ -172,6 +159,10 @@ public final class StacksmithConfig {
 
     private static boolean isItemId(final Object value) {
         return value instanceof String stringValue && stringValue.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");
+    }
+
+    private static boolean isItemIdOrWholeMod(final Object value) {
+        return isItemId(value) || value instanceof String stringValue && stringValue.matches("[a-z0-9_.-]+:\\*");
     }
 
     private StacksmithConfig() {
